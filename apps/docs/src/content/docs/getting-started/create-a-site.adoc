@@ -104,6 +104,8 @@ const docs = defineCollection({
     badgeVariant: z.enum(BADGE_VARIANTS).optional(),
     httpMethod: z.string().optional(),
     endpoint: z.string().optional(),
+    subCategory: z.string().optional(),
+    revdate: z.string().optional(),
     attributes: z.record(z.string(), z.string()).default({}),
     headings: z
       .array(z.object({ depth: z.number(), slug: z.string(), text: z.string() }))
@@ -191,8 +193,40 @@ Full-text search uses the Pagefind index, which only exists after `bun run build
 `Site name and version`:: The `siteTitle` and `version` props of `DocsLayout`.
 `GitHub button`:: The `githubUrl` prop of `DocsLayout` sets the repository link in the header. Leave it out to hide the button.
 `Sidebar group order`:: Pass your own list as the second argument: `buildDocsNavigation(entries, ['Getting Started', 'Guides', 'API'])`. Listed groups come first in that order; any others follow alphabetically.
-`Colors and sizes`:: The design tokens are CSS variables in `packages/olympia-theme/src/styles/tokens.css`, such as `--o-primary`, `--o-surface`, and `--sidebar-width`. Override them in your own stylesheet, or edit the file in your copy of the theme.
-`Extra right-rail content`:: `DocsLayout` has a named slot, `rail`.
+`Colors and sizes`:: Pass a `theme` object (or one of `THEME_PRESETS`: `technicalPrecision`, `paper`, `midnight`) to `DocsLayout` to configure colors, fonts, layout dimensions, corner radius presets (`sharp` / `default` / `rounded`), initial `color-scheme` behavior, and Mermaid diagram themes/variables. You can also override CSS variables in `tokens.css` using the `<slot name="head" />` slot.
+`Custom logo and head tags`:: `DocsLayout` provides `logo` (replaces the default header mark) and `head` (injects stylesheets or meta tags into `<head>`) named slots.
+`Code highlighting themes`:: Pass `shikiThemes: { light, dark }` to `asciidocLoader({ base, shikiThemes })` in `src/content.config.ts`.
+
+[source,astro,filename="Customizing Theme & Presets"]
+----
+---
+import { THEME_PRESETS } from '@olympia/theme';
+import DocsLayout from '@olympia/theme/layouts/DocsLayout.astro';
+---
+
+<DocsLayout
+  title="My Docs"
+  theme={{
+    ...THEME_PRESETS.paper,
+    colors: {
+      ...THEME_PRESETS.paper.colors,
+      primary: { light: '#0f766e', dark: '#2dd4bf' },
+    },
+    mermaid: {
+      light: 'neutral',
+      dark: 'dark',
+      themeVariables: {
+        light: { primaryColor: '#f3eee5' },
+      },
+    },
+  }}
+>
+  <slot />
+</DocsLayout>
+----
+`Extra right-rail and footer content`:: `DocsLayout` provides `rail` and `footer` named slots, plus optional `editUrl` and `lastUpdated` props (which pair naturally with AsciiDoc's `:revdate:` attribute).
+`Localization`:: Set `lang` (for `<html lang>`) and `labels` on `DocsLayout` to translate UI text such as search hints, TOC heading, and pagination buttons.
+`Landing page & sidebar expansion`:: Set `layout="landing"` for a single-column landing page without sidebars, `:sub-category:` for a nested third navigation level, and `theme.layout.sidebarExpand` (`'active'` or `'all'`) to control sidebar group expansion.
 `Hosting under a sub-path`:: Set Astro's `base` (for example `base: '/docs'`). Sidebar and pagination links, the header logo link, search, relative images, and root-relative links such as `link:/guide/start[Guide]` all get the base path. Write authored links without it.
 `Components`:: The pieces are grouped by feature in `packages/olympia-theme/src/components/` (`layout`, `navigation`, `content`, `search`). You own your copy of the theme, so edit them directly.
 

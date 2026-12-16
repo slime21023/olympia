@@ -11,6 +11,8 @@ import Sidebar from '../components/navigation/Sidebar.astro';
 import TableOfContents from '../components/navigation/TableOfContents.astro';
 import SearchModal from '../components/search/SearchModal.astro';
 import WebCElements from '../components/content/WebCElements.astro';
+import { resolveLabels, type OlympiaLabels } from '../labels.ts';
+import { resolveThemeCssVars, type OlympiaThemeConfig } from '../theme-config.ts';
 import {
   DEFAULT_CATEGORY,
   type BadgeVariant,
@@ -41,6 +43,18 @@ export interface Props {
   favicon?: string;
   /** Set to `false` for pages that should not be searchable or indexed by search engines (e.g. a 404 page). */
   indexable?: boolean;
+  /** Theme styling and appearance configuration. */
+  theme?: OlympiaThemeConfig;
+  /** Document language attribute for `<html lang>`. Defaults to `'en'`. */
+  lang?: string;
+  /** UI string overrides for localization. */
+  labels?: Partial<OlympiaLabels>;
+  /** Page layout mode: `'docs'` (3-column shell) or `'landing'` (single-column full-width hero/content). */
+  layout?: 'docs' | 'landing';
+  /** External link to edit the current page (e.g. GitHub edit URL). */
+  editUrl?: string;
+  /** Last updated date string (e.g. from AsciiDoc `:revdate:`). */
+  lastUpdated?: string;
 }
 
 const {
@@ -57,30 +71,61 @@ const {
   prevPage = null,
   nextPage = null,
   siteTitle = 'Olympia',
-  version = 'v0.1.0',
+  version,
   githubUrl,
   favicon,
   indexable = true,
+  theme,
+  lang = 'en',
+  labels: labelOverrides,
+  layout = 'docs',
+  editUrl,
+  lastUpdated,
 } = Astro.props;
 
 const currentPath = Astro.url.pathname;
 // Needs `site` in the Astro config; the pathname already includes the `base` path.
 const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).href : undefined;
+
+const labels = resolveLabels(labelOverrides);
+const isLanding = layout === 'landing';
+const sidebarExpand = theme?.layout?.sidebarExpand ?? 'active';
+const defaultScheme = theme?.appearance?.defaultScheme ?? 'system';
+const allowThemeToggle = theme?.appearance?.allowToggle ?? true;
+const metaColorScheme = defaultScheme === 'system' ? 'light dark' : defaultScheme;
+const useGoogleFonts = theme?.typography?.useGoogleFonts ?? true;
+const themeCss = resolveThemeCssVars(theme);
+const mermaidLight = theme?.mermaid?.light;
+const mermaidDark = theme?.mermaid?.dark;
+const mermaidVarsLight = theme?.mermaid?.themeVariables?.light
+  ? JSON.stringify(theme.mermaid.themeVariables.light)
+  : undefined;
+const mermaidVarsDark = theme?.mermaid?.themeVariables?.dark
+  ? JSON.stringify(theme.mermaid.themeVariables.dark)
+  : undefined;
+const hasCustomLogo = Astro.slots.has('logo');
+const hasFooter = Astro.slots.has('footer');
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang={lang}
+  data-mermaid-light={mermaidLight}
+  data-mermaid-dark={mermaidDark}
+  data-mermaid-vars-light={mermaidVarsLight}
+  data-mermaid-vars-dark={mermaidVarsDark}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- MANDATORY per modern-web-guidance `dark-mode` & `dark-mode-toggle` -->
-    <meta name="color-scheme" content="light dark" />
-    <script is:inline>
+    <meta name="color-scheme" content={metaColorScheme} data-default-scheme={metaColorScheme} />
+    {allowThemeToggle && <script is:inline>
       try {
-        document.querySelector('meta[name="color-scheme"]').content =
-          localStorage.getItem('color-scheme') ?? 'light dark';
+        const saved = localStorage.getItem('color-scheme');
+        if (saved) document.querySelector('meta[name="color-scheme"]').content = saved;
       } catch {}
-    </script>
+    </script>}
     <title>{title} — {siteTitle}</title>
     {description && <meta name="description" content={description} />}
     {favicon && <link rel="icon" href={favicon} />}
@@ -91,61 +136,134 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).href : undefi
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
-      rel="stylesheet"
-    />
+    {useGoogleFonts && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+          rel="stylesheet"
+        />
+      </>
+    )}
+    {themeCss && <style is:inline set:html={themeCss} />}
+    <slot name="head" />
   </head>
   <body>
-    <Header siteTitle={siteTitle} version={version} githubUrl={githubUrl} />
+    {hasCustomLogo ? (
+      <Header
+        siteTitle={siteTitle}
+        version={version}
+        githubUrl={githubUrl}
+        showThemeToggle={allowThemeToggle}
+        labels={labels}
+      >
+        <slot name="logo" slot="logo" />
+      </Header>
+    ) : (
+      <Header
+        siteTitle={siteTitle}
+        version={version}
+        githubUrl={githubUrl}
+        showThemeToggle={allowThemeToggle}
+        labels={labels}
+      />
+    )}
 
-    <MobileDrawer siteTitle={siteTitle} navGroups={navGroups} currentPath={currentPath} />
+    <MobileDrawer
+      siteTitle={siteTitle}
+      navGroups={navGroups}
+      currentPath={currentPath}
+      sidebarExpand={sidebarExpand}
+      labels={labels}
+    />
 
-    <!-- 3-Column Technical Precision Reference Architecture -->
-    <div class="o-workspace">
-      <!-- Left Column: Persistent Tree Navigation (260px-280px) -->
-      <aside class="o-workspace__sidebar" aria-label="Primary Sidebar">
-        <div class="o-workspace__sidebar-sticky">
-          <Sidebar groups={navGroups} currentPath={currentPath} />
-        </div>
-      </aside>
+    <!-- 3-Column Technical Precision Reference Architecture (or single-column landing layout) -->
+    <div class:list={['o-workspace', { 'o-workspace--landing': isLanding }]}>
+      {!isLanding && (
+        <aside class="o-workspace__sidebar" aria-label="Primary Sidebar">
+          <div class="o-workspace__sidebar-sticky">
+            <Sidebar groups={navGroups} currentPath={currentPath} expandMode={sidebarExpand} />
+          </div>
+        </aside>
+      )}
 
-      <!-- Center Column: Documentation Core (Flexible, max 768px) -->
+      <!-- Center Column: Documentation Core (Flexible, max prose-max-width) -->
       <main class="o-workspace__main" data-pagefind-body={indexable ? '' : undefined}>
-        <!-- Mobile / Tablet Breadcrumb & On-page TOC disclosure -->
-        <PageSubbar category={category} title={title} headings={headings} />
+        {!isLanding && (
+          <PageSubbar category={category} headings={headings} tocTitle={labels.tocTitle} />
+        )}
 
         <article class="o-doc-article">
-          <DocHeader
-            title={title}
-            description={description}
-            category={category}
-            badge={badge}
-            badgeVariant={badgeVariant}
-            httpMethod={httpMethod}
-            endpoint={endpoint}
-          />
+          {!isLanding && (
+            <DocHeader
+              title={title}
+              description={description}
+              badge={badge}
+              badgeVariant={badgeVariant}
+              httpMethod={httpMethod}
+              endpoint={endpoint}
+            />
+          )}
 
           <div class="o-prose">
             <slot />
           </div>
 
-          <Pagination prevPage={prevPage} nextPage={nextPage} />
+          {!isLanding && (editUrl || lastUpdated) && (
+            <div class="o-doc-meta" data-pagefind-ignore>
+              {editUrl ? (
+                <a
+                  href={editUrl}
+                  class="o-doc-meta__edit"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {labels.editPage}
+                </a>
+              ) : (
+                <span />
+              )}
+              {lastUpdated && (
+                <span class="o-doc-meta__updated">
+                  {labels.lastUpdated}: {lastUpdated}
+                </span>
+              )}
+            </div>
+          )}
+
+          {!isLanding && (
+            <Pagination
+              prevPage={prevPage}
+              nextPage={nextPage}
+              previousLabel={labels.previousPage}
+              nextLabel={labels.nextPage}
+            />
+          )}
+
+          {hasFooter && (
+            <footer class="o-doc-footer" data-pagefind-ignore>
+              <slot name="footer" />
+            </footer>
+          )}
         </article>
       </main>
 
-      <!-- Right Column: Sticky Contextual Rail / TOC (300px) -->
-      <aside class="o-workspace__rail" aria-label="On-page table of contents" data-pagefind-ignore>
-        <div class="o-workspace__rail-sticky">
-          <TableOfContents headings={headings} />
-          <slot name="rail" />
-        </div>
-      </aside>
+      {!isLanding && (
+        <aside
+          class="o-workspace__rail"
+          aria-label="On-page table of contents"
+          data-pagefind-ignore
+        >
+          <div class="o-workspace__rail-sticky">
+            <TableOfContents headings={headings} title={labels.tocTitle} />
+            <slot name="rail" />
+          </div>
+        </aside>
+      )}
     </div>
 
-    <SearchModal docs={searchDocs} />
+    <SearchModal docs={searchDocs} labels={labels} />
     <WebCElements />
   </body>
 </html>
@@ -218,5 +336,39 @@ const canonicalUrl = Astro.site ? new URL(currentPath, Astro.site).href : undefi
     .o-workspace__main {
       padding: 1.25rem 1rem 3rem;
     }
+  }
+
+  .o-workspace.o-workspace--landing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .o-doc-meta {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    font-size: 13px;
+    color: var(--o-text-muted);
+  }
+
+  .o-doc-meta__edit {
+    color: var(--o-primary-text);
+    transition: color 150ms ease;
+  }
+
+  .o-doc-meta__edit:hover {
+    color: var(--o-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .o-doc-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--o-border);
+    font-size: 13px;
+    color: var(--o-text-muted);
   }
 </style>

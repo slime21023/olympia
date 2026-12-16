@@ -20,6 +20,7 @@ function toNavItem({ id, data }: DocCollectionEntry, base: string | undefined): 
     title: data.title,
     description: data.description || '',
     category: data.category || DEFAULT_CATEGORY,
+    subCategory: data.subCategory,
     order: data.order ?? DEFAULT_ORDER,
     badge: data.badge,
     badgeVariant: data.badgeVariant,

@@ -1,15 +1,22 @@
 ---
 import './search-results.css';
+import { DEFAULT_LABELS, type OlympiaLabels } from '../../labels.ts';
 import type { SearchDocItem } from '../../types.ts';
 
 export interface Props {
   docs: SearchDocItem[];
+  labels?: OlympiaLabels;
 }
 
-const { docs = [] } = Astro.props;
+const { docs = [], labels = DEFAULT_LABELS } = Astro.props;
 ---
 
-<o-search-modal class="o-search-modal" data-docs={JSON.stringify(docs)}>
+<o-search-modal
+  class="o-search-modal"
+  data-docs={JSON.stringify(docs)}
+  data-empty-text={labels.searchEmpty}
+  data-fulltext-label={labels.searchFullTextGroup}
+>
   <dialog
     id="o-command-palette"
     class="o-cmd-dialog"
@@ -33,7 +40,7 @@ const { docs = [] } = Astro.props;
           type="search"
           id="o-cmd-input"
           class="o-cmd-dialog__input"
-          placeholder="Search documentation, AsciiDoc syntax, API endpoints..."
+          placeholder={labels.searchPlaceholder}
           autocomplete="off"
           spellcheck="false"
         />
@@ -54,18 +61,12 @@ const { docs = [] } = Astro.props;
       <div class="o-cmd-dialog__footer">
         <div class="o-cmd-dialog__hints">
           <span>
-            <kbd class="o-kbd">↑</kbd> <kbd class="o-kbd">↓</kbd> to navigate
+            <kbd class="o-kbd">↑</kbd> <kbd class="o-kbd">↓</kbd> {labels.searchNavigateHint}
           </span>
           <span>
-            <kbd class="o-kbd">↵</kbd> to open
-          </span>
-          <span>
-            <kbd class="o-kbd">ESC</kbd> to dismiss
+            <kbd class="o-kbd">↵</kbd> {labels.searchOpenHint}
           </span>
         </div>
-        <span class="o-cmd-dialog__engine" id="o-cmd-engine-status">
-          Olympia Instant Index
-        </span>
       </div>
     </div>
   </dialog>
@@ -158,13 +159,8 @@ const { docs = [] } = Astro.props;
     gap: 1rem;
   }
 
-  .o-cmd-dialog__engine {
-    font-family: var(--font-mono);
-    font-size: 11px;
-  }
-
   @media (max-width: 639px) {
-    .o-cmd-dialog__hints {
+    .o-cmd-dialog__footer {
       display: none;
     }
   }

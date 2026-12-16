@@ -3,55 +3,66 @@ import IconButton from './IconButton.astro';
 import MobileDrawerToggle from './MobileDrawerToggle.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import SearchTrigger from '../search/SearchTrigger.astro';
+import { DEFAULT_LABELS, type OlympiaLabels } from '../../labels.ts';
 import { withBase } from '../../utils/base.ts';
 
 export interface Props {
   siteTitle?: string;
   version?: string;
   githubUrl?: string;
+  showThemeToggle?: boolean;
+  labels?: OlympiaLabels;
 }
 
-const { siteTitle = 'Olympia', version = 'v0.1.0', githubUrl } = Astro.props;
+const {
+  siteTitle = 'Olympia',
+  version,
+  githubUrl,
+  showThemeToggle = true,
+  labels = DEFAULT_LABELS,
+} = Astro.props;
 ---
 
 <header class="o-header">
   <div class="o-header__inner">
     <div class="o-header__left">
-      <MobileDrawerToggle />
+      <MobileDrawerToggle label={labels.openNavMenu} />
 
       <a href={withBase('/')} class="o-header__brand">
         <span class="o-header__logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <rect
-              x="2"
-              y="2"
-              width="20"
-              height="20"
-              rx="5"
-              stroke="currentColor"
-              stroke-width="1.75"
-            />
-            <path
-              d="M7 15.5L12 7.5L17 15.5H7Z"
-              stroke="#6366f1"
-              stroke-width="1.75"
-              stroke-linejoin="round"
-            />
-            <circle cx="12" cy="13" r="1.5" fill="#10b981" />
-          </svg>
+          <slot name="logo">
+            <svg viewBox="0 0 24 24" fill="none">
+              <rect
+                x="2"
+                y="2"
+                width="20"
+                height="20"
+                rx="5"
+                stroke="currentColor"
+                stroke-width="1.75"
+              />
+              <path
+                d="M7 15.5L12 7.5L17 15.5H7Z"
+                stroke="var(--o-primary)"
+                stroke-width="1.75"
+                stroke-linejoin="round"
+              />
+              <circle cx="12" cy="13" r="1.5" fill="var(--o-secondary)" />
+            </svg>
+          </slot>
         </span>
         <span class="o-header__title">{siteTitle}</span>
       </a>
 
-      <span class="o-header__version">{version}</span>
+      {version && <span class="o-header__version">{version}</span>}
     </div>
 
     <div class="o-header__center">
-      <SearchTrigger />
+      <SearchTrigger label={labels.searchTrigger} ariaLabel={labels.searchTriggerAria} />
     </div>
 
     <div class="o-header__right">
-      <ThemeToggle />
+      {showThemeToggle && <ThemeToggle label={labels.toggleColorScheme} />}
 
       {githubUrl && (
         <IconButton href={githubUrl} label="View source on GitHub" title="GitHub Repository">
@@ -108,9 +119,16 @@ const { siteTitle = 'Olympia', version = 'v0.1.0', githubUrl } = Astro.props;
 
   .o-header__logo {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 24px;
     height: 24px;
     color: var(--o-text);
+  }
+
+  .o-header__logo :global(svg) {
+    width: 100%;
+    height: 100%;
   }
 
   .o-header__version {

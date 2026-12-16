@@ -1,46 +1,116 @@
 ---
 import SidebarLink from './SidebarLink.astro';
-import type { NavGroup } from '../../types.ts';
+import type { SidebarExpandMode } from '../../theme-config.ts';
+import type { NavGroup, NavItem } from '../../types.ts';
 
 export interface Props {
   groups: NavGroup[];
   currentPath: string;
+  expandMode?: SidebarExpandMode;
 }
 
-const { groups = [], currentPath = '/' } = Astro.props;
+const { groups = [], currentPath = '/', expandMode = 'active' } = Astro.props;
 
 function isActive(itemHref: string, current: string): boolean {
   const normA = itemHref.replace(/\/+$/, '') || '/';
   const normB = current.replace(/\/+$/, '') || '/';
   return normA === normB;
 }
+
+type SidebarSection =
+  | { kind: 'item'; item: NavItem }
+  | { kind: 'sub'; title: string; items: NavItem[]; hasActive: boolean };
+
+function buildSections(items: NavItem[]): SidebarSection[] {
+  const sections: SidebarSection[] = [];
+  const subMap = new Map<string, Extract<SidebarSection, { kind: 'sub' }>>();
+
+  for (const item of items) {
+    if (!item.subCategory) {
+      sections.push({ kind: 'item', item });
+      continue;
+    }
+    let sub = subMap.get(item.subCategory);
+    if (!sub) {
+      sub = { kind: 'sub', title: item.subCategory, items: [], hasActive: false };
+      subMap.set(item.subCategory, sub);
+      sections.push(sub);
+    }
+    sub.items.push(item);
+    if (isActive(item.href, currentPath)) {
+      sub.hasActive = true;
+    }
+  }
+  return sections;
+}
+
+const anyGroupActive = groups.some((group) =>
+  group.items.some((item) => isActive(item.href, currentPath)),
+);
 ---
 
 <nav class="o-sidebar-nav" aria-label="Documentation navigation">
-  {groups.map((group) => (
-    <details class="o-nav-group" open>
-      <summary class="o-nav-group__title">
-        <span>{group.category}</span>
-        <svg
-          class="o-nav-group__chevron"
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          aria-hidden="true"
-        >
-          <path stroke-linecap="round" stroke-linejoin="round" d="m5 6.5 3 3 3-3" />
-        </svg>
-      </summary>
-      <ul class="o-nav-group__list">
-        {group.items.map((item) => (
-          <li class="o-nav-item">
-            <SidebarLink item={item} active={isActive(item.href, currentPath)} />
-          </li>
-        ))}
-      </ul>
-    </details>
-  ))}
+  {groups.map((group, groupIndex) => {
+    const groupActive = group.items.some((item) => isActive(item.href, currentPath));
+    const isGroupOpen =
+      expandMode === 'all' || groupActive || (!anyGroupActive && groupIndex === 0);
+    const sections = buildSections(group.items);
+
+    return (
+      <details class="o-nav-group" open={isGroupOpen}>
+        <summary class="o-nav-group__title">
+          <span>{group.category}</span>
+          <svg
+            class="o-nav-group__chevron"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            aria-hidden="true"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="m5 6.5 3 3 3-3" />
+          </svg>
+        </summary>
+        <ul class="o-nav-group__list">
+          {sections.map((section) =>
+            section.kind === 'item' ? (
+              <li class="o-nav-item">
+                <SidebarLink
+                  item={section.item}
+                  active={isActive(section.item.href, currentPath)}
+                />
+              </li>
+            ) : (
+              <li class="o-nav-item">
+                <details class="o-nav-subgroup" open={expandMode === 'all' || section.hasActive}>
+                  <summary class="o-nav-subgroup__title">
+                    <span>{section.title}</span>
+                    <svg
+                      class="o-nav-group__chevron"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      aria-hidden="true"
+                    >
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m5 6.5 3 3 3-3" />
+                    </svg>
+                  </summary>
+                  <ul class="o-nav-subgroup__list">
+                    {section.items.map((item) => (
+                      <li class="o-nav-item">
+                        <SidebarLink item={item} active={isActive(item.href, currentPath)} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              </li>
+            ),
+          )}
+        </ul>
+      </details>
+    );
+  })}
 </nav>
 
 <style>
@@ -73,11 +143,13 @@ function isActive(itemHref: string, current: string): boolean {
     border-radius: var(--radius-sm);
   }
 
-  .o-nav-group__title::-webkit-details-marker {
+  .o-nav-group__title::-webkit-details-marker,
+  .o-nav-subgroup__title::-webkit-details-marker {
     display: none;
   }
 
-  .o-nav-group__title:hover {
+  .o-nav-group__title:hover,
+  .o-nav-subgroup__title:hover {
     color: var(--o-text);
   }
 
@@ -85,13 +157,16 @@ function isActive(itemHref: string, current: string): boolean {
     width: 14px;
     height: 14px;
     transition: transform 150ms ease;
+    flex-shrink: 0;
   }
 
-  .o-nav-group:not([open]) .o-nav-group__chevron {
+  .o-nav-group:not([open]) > .o-nav-group__title .o-nav-group__chevron,
+  .o-nav-subgroup:not([open]) > .o-nav-subgroup__title .o-nav-group__chevron {
     transform: rotate(-90deg);
   }
 
-  .o-nav-group__list {
+  .o-nav-group__list,
+  .o-nav-subgroup__list {
     list-style: none;
     margin: 0 0 0 0.5rem;
     padding: 0 0 0 0.625rem;
@@ -99,6 +174,24 @@ function isActive(itemHref: string, current: string): boolean {
     display: flex;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .o-nav-subgroup__title {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.35rem 0.65rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--o-text-secondary);
+    cursor: pointer;
+    user-select: none;
+    border-radius: var(--radius-DEFAULT);
+  }
+
+  .o-nav-subgroup__list {
+    margin-top: 4px;
   }
 
   .o-nav-item {

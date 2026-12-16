@@ -51,6 +51,12 @@ export function resolveMeta(
       'primary') as BadgeVariant,
     httpMethod: firstNonEmpty(frontmatter['http-method'], attributes['http-method']),
     endpoint: firstNonEmpty(frontmatter.endpoint, attributes.endpoint),
+    subCategory: firstNonEmpty(
+      frontmatter['sub-category'],
+      attributes['sub-category'],
+      attributes['nav-sub-group'],
+    ),
+    revdate: firstNonEmpty(frontmatter.revdate, attributes.revdate, attributes['last-updated']),
     attributes,
   };
 }

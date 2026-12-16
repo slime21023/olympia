@@ -1,7 +1,37 @@
-import { getRenderedScheme, onSchemeChange } from '../../utils/color-scheme.ts';
+import type { MermaidConfig } from 'mermaid';
+import { getRenderedScheme, onSchemeChange, type Scheme } from '../../utils/color-scheme.ts';
 import { defineElement } from '../../utils/define-element.ts';
 
 let diagramCounter = 0;
+
+function parseThemeVars(raw: string | undefined): Record<string, string> | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      return parsed as Record<string, string>;
+    }
+  } catch {
+    // Ignore malformed custom variable payloads.
+  }
+  return undefined;
+}
+
+function resolveMermaidConfig(scheme: Scheme): MermaidConfig {
+  const { dataset } = document.documentElement;
+  const theme = (
+    scheme === 'dark' ? (dataset.mermaidDark ?? 'dark') : (dataset.mermaidLight ?? 'default')
+  ) as MermaidConfig['theme'];
+  const themeVariables = parseThemeVars(
+    scheme === 'dark' ? dataset.mermaidVarsDark : dataset.mermaidVarsLight,
+  );
+  return {
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme,
+    ...(themeVariables ? { themeVariables } : {}),
+  };
+}
 
 /**
  * <o-mermaid>: renders the Mermaid source in its `.o-mermaid__source` child as an SVG diagram,
@@ -31,11 +61,7 @@ class OlympiaMermaid extends HTMLElement {
     try {
       // Lazy: mermaid is large, so the chunk loads only on pages that contain a diagram.
       const { default: mermaid } = await import('mermaid');
-      mermaid.initialize({
-        startOnLoad: false,
-        securityLevel: 'strict',
-        theme: getRenderedScheme() === 'dark' ? 'dark' : 'default',
-      });
+      mermaid.initialize(resolveMermaidConfig(getRenderedScheme()));
       const { svg } = await mermaid.render(id, this.source);
       if (!this.diagram) {
         this.diagram = document.createElement('div');

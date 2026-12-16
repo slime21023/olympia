@@ -1,9 +1,16 @@
-<button
-  type="button"
-  class="o-search-trigger"
-  data-search-open
-  aria-label="Search documentation (Command or Control + K)"
->
+---
+import { DEFAULT_LABELS } from '../../labels.ts';
+
+export interface Props {
+  label?: string;
+  ariaLabel?: string;
+}
+
+const { label = DEFAULT_LABELS.searchTrigger, ariaLabel = DEFAULT_LABELS.searchTriggerAria } =
+  Astro.props;
+---
+
+<button type="button" class="o-search-trigger" data-search-open aria-label={ariaLabel}>
   <span class="o-search-trigger__left">
     <svg
       class="o-search-trigger__icon"
@@ -16,7 +23,7 @@
       <circle cx="7" cy="7" r="4.75" />
       <path stroke-linecap="round" d="m10.5 10.5 3.25 3.25" />
     </svg>
-    <span class="o-search-trigger__placeholder">Search docs, AsciiDoc macros, API...</span>
+    <span class="o-search-trigger__placeholder">{label}</span>
   </span>
   <span class="o-search-trigger__kbd" aria-hidden="true">
     <kbd class="o-kbd">⌘K</kbd>

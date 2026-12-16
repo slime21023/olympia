@@ -12,9 +12,9 @@ function initMobileDrawer(): void {
     drawer.showModal();
     if (!CSS.supports('scroll-initial-target', 'nearest')) {
       scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' as ScrollBehavior });
-      const { promise, resolve } = Promise.withResolvers<void>();
-      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-      await promise;
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      );
     }
     scroller.scrollTo({ left: 0, behavior: 'auto' });
   };

@@ -4,23 +4,17 @@ import type { HeadingItem } from '../../types.ts';
 
 export interface Props {
   category: string;
-  title: string;
   headings: HeadingItem[];
+  tocTitle?: string;
 }
 
-const { category, title, headings = [] } = Astro.props;
+const { category, headings = [], tocTitle } = Astro.props;
 ---
 
 <div class="o-subbar">
-  <div class="o-breadcrumb">
-    <span class="o-breadcrumb__cat">{category}</span>
-    <span class="o-breadcrumb__sep" aria-hidden="true">
-      /
-    </span>
-    <span class="o-breadcrumb__current">{title}</span>
-  </div>
+  <span class="o-subbar__category">{category}</span>
 
-  <MobileToc headings={headings} />
+  <MobileToc headings={headings} title={tocTitle} />
 </div>
 
 <style>
@@ -37,18 +31,11 @@ const { category, title, headings = [] } = Astro.props;
     gap: 1rem;
   }
 
-  .o-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
+  .o-subbar__category {
     font-family: var(--font-mono);
     font-size: 12px;
-    color: var(--o-text-muted);
-  }
-
-  .o-breadcrumb__current {
-    color: var(--o-text);
     font-weight: 500;
+    color: var(--o-primary-text);
   }
 
   @media (max-width: 1279px) {

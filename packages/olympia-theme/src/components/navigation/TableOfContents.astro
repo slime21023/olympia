@@ -1,28 +1,18 @@
 ---
+import { DEFAULT_LABELS } from '../../labels.ts';
 import type { HeadingItem } from '../../types.ts';
 
 export interface Props {
   headings: HeadingItem[];
+  title?: string;
 }
 
-const { headings = [] } = Astro.props;
+const { headings = [], title = DEFAULT_LABELS.tocTitle } = Astro.props;
 ---
 
-{headings.length > 0 && (
+{headings.length >= 2 && (
   <o-toc class="o-toc">
-    <div class="o-toc__header">
-      <svg
-        class="o-toc__icon"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
-      >
-        <path stroke-linecap="round" d="M2.5 4h11M2.5 8h7.5M2.5 12h9.5" />
-      </svg>
-      <span>On this page</span>
-    </div>
+    <div class="o-toc__header">{title}</div>
     <ul class="o-toc__list">
       {headings.map((h) => (
         <li class={`o-toc__item o-toc__item--d${h.depth}`}>
@@ -42,9 +32,6 @@ const { headings = [] } = Astro.props;
   }
 
   .o-toc__header {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
     margin-bottom: 0.75rem;
     font-family: var(--font-mono);
     font-size: 11px;
@@ -52,11 +39,6 @@ const { headings = [] } = Astro.props;
     letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--o-text-muted);
-  }
-
-  .o-toc__icon {
-    width: 14px;
-    height: 14px;
   }
 
   .o-toc__list {

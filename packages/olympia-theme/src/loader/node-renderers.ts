@@ -12,11 +12,12 @@ import type { HeadingItem } from '../types.ts';
 import { withBase } from '../utils/base.ts';
 import { escapeHtml, htmlToPlainText, unescapeHtml } from '../utils/html.ts';
 import { extractCallouts, unescapeCalloutMarkers } from './callouts.ts';
-import { highlightCode, resolveLanguage } from './highlighter.ts';
+import { highlightCode, resolveLanguage, type ShikiThemePair } from './highlighter.ts';
 import { renderMath, type MathNotation } from './math.ts';
 
 export interface RenderContext {
   highlighter: Highlighter;
+  shikiThemes: ShikiThemePair;
   /** Filled as sections are rendered; read after `doc.convert()` completes. */
   headings: HeadingItem[];
   /** The site's Astro `base` path, prefixed to root-relative links. */
@@ -111,7 +112,7 @@ export function renderListing(node: Block, ctx: RenderContext): string {
   if (callouts.size > 0) node.getContent();
 
   const lang = resolveLanguage(ctx.highlighter, rawLang);
-  const highlightedHtml = highlightCode(ctx.highlighter, code, lang, callouts);
+  const highlightedHtml = highlightCode(ctx.highlighter, code, lang, callouts, ctx.shikiThemes);
 
   return `<o-code-block class="o-code-block" data-lang="${escapeHtml(rawLang)}">
           <div class="o-code-block__header">

@@ -9,7 +9,7 @@ import createAsciidoctor, {
 import type { AsciiDocMeta, HeadingItem } from '../types.ts';
 import { htmlToPlainText } from '../utils/html.ts';
 import { extractFrontmatter } from './frontmatter.ts';
-import { getOlympiaHighlighter } from './highlighter.ts';
+import { getOlympiaHighlighter, SHIKI_THEMES, type ShikiThemePair } from './highlighter.ts';
 import { collectStringAttributes, resolveMeta } from './metadata.ts';
 import {
   renderAdmonition,
@@ -43,6 +43,8 @@ export interface CompileOptions {
    * root-relative links such as `link:/guide/start[Guide]` get it as a prefix.
    */
   basePath?: string;
+  /** Shiki dual themes used for build-time syntax highlighting. */
+  shikiThemes?: ShikiThemePair;
 }
 
 const ASCIIDOC_ATTRIBUTES = {
@@ -122,10 +124,15 @@ export async function compileAsciiDoc(
   rawSource: string,
   options: CompileOptions = {},
 ): Promise<CompiledAsciiDoc> {
-  const { fallbackTitle = 'Untitled', baseDir, basePath = '/' } = options;
-  const highlighter = await getOlympiaHighlighter();
+  const {
+    fallbackTitle = 'Untitled',
+    baseDir,
+    basePath = '/',
+    shikiThemes = SHIKI_THEMES,
+  } = options;
+  const highlighter = await getOlympiaHighlighter(shikiThemes);
   const { content, frontmatter } = extractFrontmatter(rawSource);
-  const ctx: RenderContext = { highlighter, headings: [], basePath };
+  const ctx: RenderContext = { highlighter, shikiThemes, headings: [], basePath };
 
   const doc = getAsciidoctor().load(content, {
     safe: 'safe',

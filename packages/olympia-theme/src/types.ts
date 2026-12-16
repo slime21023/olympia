@@ -19,6 +19,8 @@ export interface AsciiDocMeta {
   badgeVariant?: BadgeVariant;
   httpMethod?: string;
   endpoint?: string;
+  subCategory?: string;
+  revdate?: string;
   attributes: Record<string, string>;
 }
 
@@ -34,6 +36,8 @@ export interface DocCollectionEntry {
     badgeVariant?: BadgeVariant;
     httpMethod?: string;
     endpoint?: string;
+    subCategory?: string;
+    revdate?: string;
     headings?: HeadingItem[];
   };
 }
@@ -44,6 +48,7 @@ export interface NavItem {
   href: string;
   order: number;
   category: string;
+  subCategory?: string;
   description: string;
   badge?: string;
   badgeVariant?: BadgeVariant;

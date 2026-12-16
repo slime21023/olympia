@@ -3,6 +3,7 @@ import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Loader } from 'astro/loaders';
 import { compileAsciiDoc } from './converter.ts';
+import type { ShikiThemePair } from './highlighter.ts';
 import {
   isAsciiDocFile,
   isEditorNoise,
@@ -17,6 +18,10 @@ export interface AsciiDocLoaderOptions {
    * Relative or absolute directory containing `.adoc` files, e.g. `./src/content/docs`
    */
   base: string;
+  /**
+   * Optional Shiki dual themes for syntax highlighting.
+   */
+  shikiThemes?: ShikiThemePair;
 }
 
 /**
@@ -60,6 +65,7 @@ export function asciidocLoader(options: AsciiDocLoaderOptions): Loader {
           fallbackTitle: basename(absolutePath, extname(absolutePath)),
           baseDir: dirname(absolutePath),
           basePath: config.base,
+          shikiThemes: options.shikiThemes,
         });
 
         const data = await parseData({

@@ -1,12 +1,19 @@
 ---
 // The #drawer-open / #o-mobile-drawer ids are wired up by `mobile-drawer.ts`.
+import { DEFAULT_LABELS } from '../../labels.ts';
+
+export interface Props {
+  label?: string;
+}
+
+const { label = DEFAULT_LABELS.openNavMenu } = Astro.props;
 ---
 
 <button
   type="button"
   id="drawer-open"
   class="o-header__drawer-btn"
-  aria-label="Open navigation menu"
+  aria-label={label}
   aria-expanded="false"
   aria-controls="o-mobile-drawer"
 >

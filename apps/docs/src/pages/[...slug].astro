@@ -36,13 +36,14 @@ const { Content } = await render(entry);
   badgeVariant={entry.data.badgeVariant}
   httpMethod={entry.data.httpMethod}
   endpoint={entry.data.endpoint}
+  lastUpdated={entry.data.revdate}
   headings={entry.data.headings}
   navGroups={navGroups}
   searchDocs={searchDocs}
   prevPage={prevPage}
   nextPage={nextPage}
   siteTitle="Olympia"
-  version="v0.2.0"
+  version="v0.3.0"
   githubUrl="https://github.com/slime21023/olympia"
   favicon={withBase('/favicon.svg')}
 >

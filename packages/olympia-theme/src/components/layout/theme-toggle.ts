@@ -23,9 +23,10 @@ class OlympiaThemeToggle extends HTMLElement {
     button.addEventListener('click', () => {
       const target: Scheme = getRenderedScheme() === 'dark' ? 'light' : 'dark';
       const meta = getColorSchemeMeta();
+      const defaultScheme = meta?.dataset.defaultScheme ?? AUTO_SCHEME;
 
       try {
-        if (target === getSystemScheme()) {
+        if (defaultScheme === AUTO_SCHEME && target === getSystemScheme()) {
           localStorage.removeItem(STORAGE_KEY);
           if (meta) meta.content = AUTO_SCHEME;
         } else {
@@ -41,7 +42,7 @@ class OlympiaThemeToggle extends HTMLElement {
     window.addEventListener('storage', (event) => {
       if (event.key !== STORAGE_KEY) return;
       const meta = getColorSchemeMeta();
-      if (meta) meta.content = event.newValue ?? AUTO_SCHEME;
+      if (meta) meta.content = event.newValue ?? meta.dataset.defaultScheme ?? AUTO_SCHEME;
     });
   }
 }

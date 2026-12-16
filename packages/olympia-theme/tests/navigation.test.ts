@@ -32,12 +32,17 @@ describe('buildDocsNavigation', () => {
   });
 
   test('maps index to "/" and applies category/order defaults', () => {
-    const { flatItems } = buildDocsNavigation([entry('index'), entry('guide/start')]);
+    const { flatItems } = buildDocsNavigation([
+      entry('index'),
+      entry('guide/start', { subCategory: 'Setup' }),
+    ]);
     const index = flatItems.find((i) => i.id === 'index');
     expect(index?.href).toBe('/');
     expect(index?.category).toBe('Documentation');
     expect(index?.order).toBe(99);
-    expect(flatItems.find((i) => i.id === 'guide/start')?.href).toBe('/guide/start');
+    const start = flatItems.find((i) => i.id === 'guide/start');
+    expect(start?.href).toBe('/guide/start');
+    expect(start?.subCategory).toBe('Setup');
   });
 });
 

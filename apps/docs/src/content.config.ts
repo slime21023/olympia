@@ -13,6 +13,8 @@ const docs = defineCollection({
     badgeVariant: z.enum(BADGE_VARIANTS).optional(),
     httpMethod: z.string().optional(),
     endpoint: z.string().optional(),
+    subCategory: z.string().optional(),
+    revdate: z.string().optional(),
     attributes: z.record(z.string(), z.string()).default({}),
     headings: z
       .array(

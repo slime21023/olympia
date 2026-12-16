@@ -1,9 +1,16 @@
 ---
 import IconButton from './IconButton.astro';
+import { DEFAULT_LABELS } from '../../labels.ts';
+
+export interface Props {
+  label?: string;
+}
+
+const { label = DEFAULT_LABELS.toggleColorScheme } = Astro.props;
 ---
 
 <o-theme-toggle class="o-theme-toggle">
-  <IconButton label="Toggle color scheme" title="Switch color scheme">
+  <IconButton label={label} title={label}>
     <svg
       class="o-theme-icon o-theme-icon--sun"
       viewBox="0 0 20 20"

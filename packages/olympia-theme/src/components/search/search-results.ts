@@ -25,11 +25,14 @@ export function docToResult(doc: SearchDocItem): SearchResult {
 }
 
 /** Pagefind result URLs already include the site's base path, which it derives from where `pagefind.js` is served. */
-export function pagefindToResult(data: PagefindResultData): SearchResult {
+export function pagefindToResult(
+  data: PagefindResultData,
+  fullTextGroup = 'Full-Text Match',
+): SearchResult {
   return {
     title: data.meta?.title || 'Document',
     excerptHtml: data.excerpt || '',
-    category: 'Full-Text Match',
+    category: fullTextGroup,
     href: data.url,
   };
 }
@@ -59,12 +62,25 @@ function renderResultItem(result: SearchResult, index: number): string {
 }
 
 /** Renders results grouped by category; the first item is pre-selected. */
-export function renderSearchResults(results: SearchResult[]): string {
+export function renderSearchResults(
+  results: SearchResult[],
+  emptyText = 'No matching documentation found.',
+): string {
   if (results.length === 0) {
-    return `<div class="o-cmd-empty">No matching documentation found.</div>`;
+    return `<div class="o-cmd-empty">${escapeHtml(emptyText)}</div>`;
   }
 
-  const grouped = Map.groupBy(results, (result) => result.category || DEFAULT_CATEGORY);
+  const grouped = new Map<string, SearchResult[]>();
+  for (const result of results) {
+    const key = result.category || DEFAULT_CATEGORY;
+    let bucket = grouped.get(key);
+    if (!bucket) {
+      bucket = [];
+      grouped.set(key, bucket);
+    }
+    bucket.push(result);
+  }
+
   let index = 0;
   let html = '';
   for (const [category, items] of grouped) {

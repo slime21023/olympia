@@ -75,9 +75,11 @@
   --o-primary-text: var(--raw-primary-tint-dark);
   --o-secondary: #10b981;
   --o-tertiary: #f59e0b;
-  --o-coral: #ffb4ab; /* fixed error/delete tint base (DESIGN.md error) */
   --o-error: var(--raw-error-dark);
+  --o-coral: var(--o-error); /* error/delete tint base */
   --o-header-bg: rgba(9, 9, 11, 0.85);
+  --scrollbar-track: #121215;
+  --scrollbar-thumb: #3f3f46;
 
   @media (prefers-color-scheme: light) {
     --o-canvas: var(--raw-canvas-light);
@@ -92,9 +94,15 @@
     --o-text: var(--raw-text-primary-light);
     --o-text-secondary: var(--raw-text-secondary-light);
     --o-text-muted: var(--raw-text-muted-light);
+    --o-primary: var(--raw-primary-light);
+    --o-primary-hover: var(--raw-primary-tint-light);
     --o-primary-text: var(--raw-primary-tint-light);
+    --o-secondary: var(--raw-secondary-light);
+    --o-tertiary: var(--raw-tertiary-light);
     --o-error: var(--raw-error-light);
     --o-header-bg: rgba(250, 250, 250, 0.85);
+    --scrollbar-track: #f4f4f5;
+    --scrollbar-thumb: #a1a1aa;
   }
 
   /* Modern CSS light-dark() automatic resolution */
@@ -117,9 +125,15 @@
     --o-text: light-dark(var(--raw-text-primary-light), var(--raw-text-primary-dark));
     --o-text-secondary: light-dark(var(--raw-text-secondary-light), var(--raw-text-secondary-dark));
     --o-text-muted: light-dark(var(--raw-text-muted-light), var(--raw-text-muted-dark));
+    --o-primary: light-dark(var(--raw-primary-light), #6366f1);
+    --o-primary-hover: light-dark(var(--raw-primary-tint-light), #4f46e5);
     --o-primary-text: light-dark(var(--raw-primary-tint-light), var(--raw-primary-tint-dark));
+    --o-secondary: light-dark(var(--raw-secondary-light), #10b981);
+    --o-tertiary: light-dark(var(--raw-tertiary-light), #f59e0b);
     --o-error: light-dark(var(--raw-error-light), var(--raw-error-dark));
     --o-header-bg: light-dark(rgba(250, 250, 250, 0.85), rgba(9, 9, 11, 0.85));
+    --scrollbar-track: light-dark(#f4f4f5, #121215);
+    --scrollbar-thumb: light-dark(#a1a1aa, #3f3f46);
   }
 
   /* Typography Stack */
@@ -141,8 +155,6 @@
 
   /* Browser UI Customization */
   accent-color: var(--o-primary);
-  --scrollbar-track: light-dark(#f4f4f5, #121215);
-  --scrollbar-thumb: light-dark(#a1a1aa, #3f3f46);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }

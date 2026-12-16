@@ -19,8 +19,9 @@ describe('renderSearchResults', () => {
     expect(html).not.toContain('<img');
   });
 
-  test('renders an empty state', () => {
+  test('renders an empty state with optional custom label', () => {
     expect(renderSearchResults([])).toContain('o-cmd-empty');
+    expect(renderSearchResults([], '沒有找到符合的文件')).toContain('沒有找到符合的文件');
   });
 });
 

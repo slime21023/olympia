@@ -1,19 +1,27 @@
 ---
+import { DEFAULT_LABELS } from '../../labels.ts';
 import type { NavItem } from '../../types.ts';
 
 export interface Props {
   prevPage: NavItem | null;
   nextPage: NavItem | null;
+  previousLabel?: string;
+  nextLabel?: string;
 }
 
-const { prevPage = null, nextPage = null } = Astro.props;
+const {
+  prevPage = null,
+  nextPage = null,
+  previousLabel = DEFAULT_LABELS.previousPage,
+  nextLabel = DEFAULT_LABELS.nextPage,
+} = Astro.props;
 ---
 
 {(prevPage || nextPage) && (
   <nav class="o-pagination" aria-label="Document pagination" data-pagefind-ignore>
     {prevPage ? (
       <a href={prevPage.href} class="o-pagination__card o-pagination__card--prev">
-        <span class="o-pagination__dir">← Previous</span>
+        <span class="o-pagination__dir">← {previousLabel}</span>
         <span class="o-pagination__title">{prevPage.title}</span>
       </a>
     ) : (
@@ -21,7 +29,7 @@ const { prevPage = null, nextPage = null } = Astro.props;
     )}
     {nextPage && (
       <a href={nextPage.href} class="o-pagination__card o-pagination__card--next">
-        <span class="o-pagination__dir">Next →</span>
+        <span class="o-pagination__dir">{nextLabel} →</span>
         <span class="o-pagination__title">{nextPage.title}</span>
       </a>
     )}

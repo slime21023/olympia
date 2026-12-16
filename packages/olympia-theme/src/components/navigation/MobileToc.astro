@@ -1,17 +1,19 @@
 ---
+import { DEFAULT_LABELS } from '../../labels.ts';
 import type { HeadingItem } from '../../types.ts';
 
 export interface Props {
   headings: HeadingItem[];
+  title?: string;
 }
 
-const { headings = [] } = Astro.props;
+const { headings = [], title = DEFAULT_LABELS.tocTitle } = Astro.props;
 ---
 
-{headings.length > 0 && (
+{headings.length >= 2 && (
   <details class="o-mobile-toc">
     <summary class="o-mobile-toc__summary">
-      <span>On this page</span>
+      <span>{title}</span>
       <svg
         viewBox="0 0 16 16"
         fill="none"

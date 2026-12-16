@@ -266,4 +266,19 @@ pnpm install
     });
     expect(result.html).toContain('Included text.');
   });
+
+  test('supports custom Shiki dual themes via compile options', async () => {
+    const result = await compileAsciiDoc('= T\n\n[source,typescript]\n----\nconst x = 1;\n----\n', {
+      shikiThemes: { dark: 'vitesse-dark', light: 'vitesse-light' },
+    });
+    expect(result.html).toContain('class="shiki shiki-themes vitesse-dark vitesse-light"');
+  });
+
+  test('extracts :sub-category: and :revdate: document attributes', async () => {
+    const result = await compileAsciiDoc(
+      '= Guide\n:category: Guides\n:sub-category: Deployment\n:revdate: 2026-12-16\n\nBody.\n',
+    );
+    expect(result.meta.subCategory).toBe('Deployment');
+    expect(result.meta.revdate).toBe('2026-12-16');
+  });
 });

@@ -4,29 +4,30 @@ import type { BadgeVariant } from '../../types.ts';
 export interface Props {
   title: string;
   description: string;
-  category: string;
   badge?: string;
   badgeVariant: BadgeVariant;
   httpMethod?: string;
   endpoint?: string;
 }
 
-const { title, description, category, badge, badgeVariant, httpMethod, endpoint } = Astro.props;
+const { title, description, badge, badgeVariant, httpMethod, endpoint } = Astro.props;
+const hasEyebrow = Boolean(badge || (httpMethod && endpoint));
 ---
 
 <header class="o-doc-header">
-  <div class="o-doc-header__eyebrow">
-    <span class="o-doc-header__category">{category}</span>
-    {badge && <span class={`o-doc-badge o-doc-badge--${badgeVariant}`}>{badge}</span>}
-    {httpMethod && endpoint && (
-      <span class="o-doc-endpoint-pill">
-        <span class={`o-code-verb o-code-verb--${httpMethod.toLowerCase()}`}>
-          {httpMethod.toUpperCase()}
+  {hasEyebrow && (
+    <div class="o-doc-header__eyebrow">
+      {badge && <span class={`o-doc-badge o-doc-badge--${badgeVariant}`}>{badge}</span>}
+      {httpMethod && endpoint && (
+        <span class="o-doc-endpoint-pill">
+          <span class={`o-code-verb o-code-verb--${httpMethod.toLowerCase()}`}>
+            {httpMethod.toUpperCase()}
+          </span>
+          <code class="o-doc-endpoint-path">{endpoint}</code>
         </span>
-        <code class="o-doc-endpoint-path">{endpoint}</code>
-      </span>
-    )}
-  </div>
+      )}
+    </div>
+  )}
   <h1 class="o-doc-title">{title}</h1>
   {description && <p class="o-doc-lead">{description}</p>}
 </header>
@@ -45,14 +46,6 @@ const { title, description, category, badge, badgeVariant, httpMethod, endpoint 
     align-items: center;
     gap: 0.625rem;
     margin-bottom: 0.875rem;
-  }
-
-  .o-doc-header__category {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--o-primary-text);
   }
 
   .o-doc-badge {

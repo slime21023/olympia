@@ -1,14 +1,18 @@
 ---
 import Sidebar from '../navigation/Sidebar.astro';
+import { DEFAULT_LABELS, type OlympiaLabels } from '../../labels.ts';
+import type { SidebarExpandMode } from '../../theme-config.ts';
 import type { NavGroup } from '../../types.ts';
 
 export interface Props {
   siteTitle: string;
   navGroups: NavGroup[];
   currentPath: string;
+  sidebarExpand?: SidebarExpandMode;
+  labels?: OlympiaLabels;
 }
 
-const { siteTitle, navGroups, currentPath } = Astro.props;
+const { siteTitle, navGroups, currentPath, sidebarExpand, labels = DEFAULT_LABELS } = Astro.props;
 ---
 
 <!-- Mobile Navigation Drawer (<dialog> + scroll-snap per modern-web-guidance `navigation-drawer`) -->
@@ -16,12 +20,14 @@ const { siteTitle, navGroups, currentPath } = Astro.props;
   <div class="o-drawer__scroller">
     <div class="o-drawer__sheet">
       <div class="o-drawer__top">
-        <span class="o-drawer__brand">{siteTitle} Navigation</span>
+        <span class="o-drawer__brand">
+          {siteTitle} {labels.navigationDrawerSuffix}
+        </span>
         <button
           type="button"
           id="drawer-close"
           class="o-drawer__close"
-          aria-label="Close navigation menu"
+          aria-label={labels.closeNavMenu}
           autofocus
         >
           <svg
@@ -35,7 +41,7 @@ const { siteTitle, navGroups, currentPath } = Astro.props;
           </svg>
         </button>
       </div>
-      <Sidebar groups={navGroups} currentPath={currentPath} />
+      <Sidebar groups={navGroups} currentPath={currentPath} expandMode={sidebarExpand} />
     </div>
   </div>
 </dialog>

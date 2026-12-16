@@ -27,8 +27,9 @@ class OlympiaSearchModal extends HTMLElement {
   private dialog!: HTMLDialogElement;
   private input!: HTMLInputElement;
   private resultsContainer!: HTMLElement;
-  private engineStatus: HTMLElement | null = null;
   private docs: SearchDocItem[] = [];
+  private emptyText = 'No matching documentation found.';
+  private fullTextLabel = 'Full-Text Match';
 
   connectedCallback() {
     const dialog = this.querySelector<HTMLDialogElement>('dialog');
@@ -39,8 +40,9 @@ class OlympiaSearchModal extends HTMLElement {
     this.dialog = dialog;
     this.input = input;
     this.resultsContainer = resultsContainer;
-    this.engineStatus = this.querySelector<HTMLElement>('#o-cmd-engine-status');
     this.docs = JSON.parse(this.getAttribute('data-docs') || '[]');
+    this.emptyText = this.dataset.emptyText || this.emptyText;
+    this.fullTextLabel = this.dataset.fulltextLabel || this.fullTextLabel;
 
     // Fallback for browsers without <dialog closedby="any"> support per modern-web-guidance `light-dismiss-a-dialog`
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -97,7 +99,6 @@ class OlympiaSearchModal extends HTMLElement {
       const pagefind: PagefindModule = await import(/* @vite-ignore */ PAGEFIND_PATH);
       await pagefind.init();
       this.pagefind = pagefind;
-      if (this.engineStatus) this.engineStatus.textContent = 'Pagefind Full-Text Index';
     } catch {
       // Dev mode: no Pagefind index is built, so search falls back to the pre-indexed docs metadata.
     }
@@ -121,7 +122,7 @@ class OlympiaSearchModal extends HTMLElement {
       const top = await Promise.all(
         results.slice(0, MAX_FULLTEXT_RESULTS).map((result) => result.data()),
       );
-      return top.map(pagefindToResult);
+      return top.map((item) => pagefindToResult(item, this.fullTextLabel));
     } catch {
       // Search failed: fall through to the metadata filter.
       return [];
@@ -129,7 +130,7 @@ class OlympiaSearchModal extends HTMLElement {
   }
 
   private render(results: SearchResult[]) {
-    this.resultsContainer.innerHTML = renderSearchResults(results);
+    this.resultsContainer.innerHTML = renderSearchResults(results, this.emptyText);
     this.activeIndex = 0;
   }
 
